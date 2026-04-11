@@ -1,11 +1,63 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
+
+
 typedef struct nodo {
   int valor;
   struct nodo *esq;
   struct nodo *dir;    
 } Nodo;
+
+typedef struct item{
+    Nodo *r;
+    struct item *ant;
+} ITEM;
+
+typedef struct {
+    ITEM* topo;
+} PILHA;
+
+
+void inic(PILHA *p){
+    p->topo = NULL;
+}
+
+ITEM* criarItem(Nodo *r){
+    ITEM* novo = (ITEM*)malloc(sizeof(ITEM));
+    if(novo){
+        novo->r = r;
+        novo->ant = NULL;
+    }
+    return novo;
+}
+
+void empilhar(PILHA *p, Nodo *r){
+    ITEM* novo = criarItem(r);
+    if(!novo) return;
+    novo->ant = p->topo;
+    p->topo = novo;
+}
+
+ITEM* desempilhar(PILHA *p){
+    if(p->topo){
+        ITEM *exc = p->topo;
+        p->topo = p->topo->ant;
+        return exc;
+    }
+    return NULL;
+}
+
+void liberarPilha(PILHA *p){
+    ITEM *aux = p->topo;
+    while(aux){
+        ITEM* exc = aux;
+        aux  = aux->ant;
+        free(exc);
+    }
+    p->topo = NULL;
+}
 
 Nodo* criarNodo(int v){
 
@@ -23,23 +75,13 @@ void mostrarAtual(Nodo *p){
 
     if(p){
 
-        if(p->dir){
-            printf("\t%d\n", p->dir->valor);
-        }
-        else{
-            printf("\t#\n");
-        }
+        if(p->dir) printf("\t%d\n", p->dir->valor);
+        else printf("\t#\n");
         printf("%d\n", p->valor);
-        if(p->esq){
-            printf("\t%d\n", p->esq->valor);
-        }
-        else{
-            printf("\t#\n");
-        }
-
-    }else{
-        printf("#\n");
-    }
+        if(p->esq) printf("\t%d\n", p->esq->valor);
+        else printf("\t#\n");
+        
+    }else printf("#\n");
 
 }
 
@@ -57,11 +99,12 @@ void mostrarTudo(Nodo *p, int nivel){
 
 }
 
-void remover(Nodo *p){
+Nodo* remover(Nodo *p){
     if(p){
         if(p->dir) remover(p->dir);
         if(p->esq) remover(p->esq);
         free(p);
+        return NULL;
     }
 }
 
@@ -69,6 +112,9 @@ int main(){
 
     int op, esc, v;
     Nodo *raiz = NULL, *atual = NULL, *aux;
+    PILHA *pilha;
+
+    inic(pilha);
 
     do{
         printf("1 - mostrar nodo atual\n");
@@ -76,7 +122,7 @@ int main(){
         printf("3 - navegar\n");
         printf("4 - excluir nodo\n");
         printf("5 - mostrar arvore inteira\n");
-        printf("0 - mostrar nodo atual\n");
+        printf("0 - sair\n");
         printf("operacao: ");
         scanf("%d", &op);
 
@@ -111,38 +157,39 @@ int main(){
                 printf("Informe: \n");
                 printf("\t1 - navegar para a esquerda\n");
                 printf("\t2 - navegar para a direita\n");
-                printf("\t3 - navegar para a raiz\n");
+                printf("\t3 - subir nível\n");
+                printf("\t4 - navegar para a raiz\n");
                 printf("opcao: ");
                 scanf("%d", &esc);
-                if(esc == 1 && atual->esq) atual = atual->esq;
-                else if(esc == 2 && atual->dir) atual = atual->esq;
-                else if(esc == 3) atual = raiz;
+                if(esc == 1 && atual->esq){
+                    empilhar(pilha, atual);
+                    atual = atual->esq;
+                }
+                else if(esc == 2 && atual->dir){
+                    empilhar(pilha, atual);
+                    atual = atual->dir;
+                }
+                else if(esc == 3){
+                    ITEM *removido = desempilhar(pilha);
+                    if (removido) {
+                        atual = removido->r;
+                        free(removido);
+                    } else {
+                        printf("\nVoce ja esta na raiz!");
+                    }
+                }
+                else if(esc == 4){
+                    liberarPilha(pilha);
+                    atual = raiz;
+                }
                 else printf("\nOperacao invalida!");
             }else{
                 printf("\nOperacao invalida!");
             }
             break;
         case 4:
-        if(atual == raiz){
-            printf("Informe: \n");
-            printf("\t1 - Remover a raiz\n");
-            printf("\t2 - Cancelar operação\n");
-            printf("opcao: ");
-            scanf("%d", &esc);
-            if(esc == 1) remover(raiz);
-            else if(esc == 2) printf("Operacao cancelada!");
-            else printf("Operacao invalida!");
-        }
-        else{
-            printf("Informe: \n");
-            printf("\t1 - excluir a esquerda\n");
-            printf("\t2 - excluir a direita\n");
-            printf("opcao: ");
-            scanf("%d", &esc);
-            if(esc == 1) remover(atual->esq);
-            else if(esc == 2) remover(atual->dir);
-            else printf("Operacao invalida!");
-        }
+            
+      
             break;
         case 5:
             mostrarTudo(raiz, 0);
