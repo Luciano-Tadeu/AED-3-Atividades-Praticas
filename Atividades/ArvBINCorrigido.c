@@ -104,8 +104,8 @@ Nodo* remover(Nodo *p){
         if(p->dir) remover(p->dir);
         if(p->esq) remover(p->esq);
         free(p);
-        return NULL;
     }
+    return NULL;
 }
 
 int main(){
@@ -188,8 +188,42 @@ int main(){
             }
             break;
         case 4:
-            
-      
+            printf("Informe: \n");
+            printf("\t1 - excluir a esquerda\n");
+            printf("\t2 - excluir a direita\n");
+            printf("\t3 - excluir atual\n");
+            printf("\t4 - excluir raiz\n");
+            printf("opcao: ");
+            scanf("%d", &esc);
+            if(esc == 1) atual->esq = remover(atual->esq);
+            else if(esc == 2) atual->dir = remover(atual->dir);
+            else if(esc == 3) {
+                if (atual == NULL) {
+                    printf("Nada para excluir.\n");
+                } else if (atual == raiz) {
+                    raiz = remover(raiz);
+                    atual = NULL;
+                    liberarPilha(pilha);
+                } else {
+                    ITEM *itemPai = desempilhar(pilha);
+                    if (itemPai) {
+                        Nodo *pai = itemPai->r;
+                        
+                        if (pai->esq == atual) {
+                            pai->esq = remover(atual);
+                        } else if (pai->dir == atual) {
+                            pai->dir = remover(atual);
+                        }
+                        
+                        atual = pai;
+                        
+                        free(itemPai);
+                        printf("Nodo excluido. Voce voltou para o pai: %d\n", atual->valor);
+                    }
+                }
+            }
+            else if(esc == 4) raiz = remover(raiz);
+            else printf("Opcao invalida!");
             break;
         case 5:
             mostrarTudo(raiz, 0);
@@ -203,5 +237,8 @@ int main(){
         }
         printf("\n\n----------------------------------------------\n");
     }while (op);
+
+    raiz = remover(raiz);
+    liberarPilha(pilha);
 
 }
