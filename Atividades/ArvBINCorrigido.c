@@ -222,7 +222,11 @@ int main(){
                     }
                 }
             }
-            else if(esc == 4) raiz = remover(raiz);
+            else if(esc == 4) {
+                raiz = remover(raiz);
+                atual = NULL; 
+                liberarPilha(&pilha);
+            }
             else printf("Opcao invalida!");
             break;
         case 5:
