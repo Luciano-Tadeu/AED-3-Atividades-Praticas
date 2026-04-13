@@ -1,9 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
-
-
 typedef struct nodo {
   int valor;
   struct nodo *esq;
@@ -19,6 +16,11 @@ typedef struct {
     ITEM* topo;
 } PILHA;
 
+typedef struct fila{
+    Nodo *p;
+    struct fila *prox;
+    
+} FILA;
 
 void inic(PILHA *p){
     p->topo = NULL;
@@ -57,6 +59,31 @@ void liberarPilha(PILHA *p){
         free(exc);
     }
     p->topo = NULL;
+}
+
+FILA* enfileirar(Nodo* no, FILA* inicio){
+    FILA *aux = (FILA*)malloc(sizeof(FILA));
+    aux->p = no;
+    aux->prox = NULL;
+
+    if(!inicio) inicio = aux;
+    else{
+        FILA *
+        x = inicio;
+        while (x->prox) x = x->prox;
+        x->prox = aux;
+    }
+    return inicio;
+}
+
+FILA *desenfileirar(FILA *inicio){
+    if(inicio){
+        FILA *aux = inicio;
+        inicio = inicio->prox;
+        free(aux);
+        return inicio;
+    }
+    return NULL;
 }
 
 Nodo* criarNodo(int v){
@@ -108,13 +135,41 @@ Nodo* remover(Nodo *p){
     return NULL;
 }
 
+Nodo* buscarProf(Nodo *p, int v){
+    if(!p) return NULL;
+    else if(p->valor == v) return p;
+    else {
+        Nodo *aux = buscarProf(p->esq, v);
+        if(aux) return aux;
+        return buscarProf(p->dir, v);
+    }
+}
+
+Nodo *buscarLarg(FILA *inicio, int v){
+    if(!inicio) return NULL;
+    else{
+        if(inicio->p->valor == v){
+            Nodo* aux = inicio->p;
+            while(inicio) inicio = desenfileirar(inicio);
+            return aux;
+        }else{
+            if(inicio->p->esq) inicio = enfileirar(inicio->p->esq, inicio);
+            if(inicio->p->dir) inicio = enfileirar(inicio->p->dir, inicio);
+            inicio = desenfileirar(inicio);
+            return buscarLarg(inicio, v);
+        }
+    }
+    return NULL;
+}
+
 int main(){
 
     int op, esc, v;
     Nodo *raiz = NULL, *atual = NULL, *aux;
-    PILHA *pilha;
+    PILHA pilha;
+    FILA *inicio = NULL;
 
-    inic(pilha);
+    inic(&pilha);
 
     do{
         printf("1 - mostrar nodo atual\n");
@@ -122,6 +177,7 @@ int main(){
         printf("3 - navegar\n");
         printf("4 - excluir nodo\n");
         printf("5 - mostrar arvore inteira\n");
+        printf("6 - buscar\n");
         printf("0 - sair\n");
         printf("operacao: ");
         scanf("%d", &op);
@@ -162,15 +218,15 @@ int main(){
                 printf("opcao: ");
                 scanf("%d", &esc);
                 if(esc == 1 && atual->esq){
-                    empilhar(pilha, atual);
+                    empilhar(&pilha, atual);
                     atual = atual->esq;
                 }
                 else if(esc == 2 && atual->dir){
-                    empilhar(pilha, atual);
+                    empilhar(&pilha, atual);
                     atual = atual->dir;
                 }
                 else if(esc == 3){
-                    ITEM *removido = desempilhar(pilha);
+                    ITEM *removido = desempilhar(&pilha);
                     if (removido) {
                         atual = removido->r;
                         free(removido);
@@ -179,7 +235,7 @@ int main(){
                     }
                 }
                 else if(esc == 4){
-                    liberarPilha(pilha);
+                    liberarPilha(&pilha);
                     atual = raiz;
                 }
                 else printf("\nOperacao invalida!");
@@ -203,9 +259,9 @@ int main(){
                 } else if (atual == raiz) {
                     raiz = remover(raiz);
                     atual = NULL;
-                    liberarPilha(pilha);
+                    liberarPilha(&pilha);
                 } else {
-                    ITEM *itemPai = desempilhar(pilha);
+                    ITEM *itemPai = desempilhar(&pilha);
                     if (itemPai) {
                         Nodo *pai = itemPai->r;
                         
@@ -232,6 +288,33 @@ int main(){
         case 5:
             mostrarTudo(raiz, 0);
             break;
+        case 6:
+            printf("Informe: \n");
+            printf("\t1 - profundidade\n");
+            printf("\t2 - largura\n");
+            printf("opcao: ");
+            scanf("%d", &esc);
+
+            
+            if(!raiz) printf("Operacao invalida!");
+            else if(esc == 1){
+                printf("Informe o valor (int): \t");
+                scanf("%d", &v);
+                aux = buscarProf(raiz, v);
+                if(aux) printf("Valor %d encontrado no endereco %p", aux->valor, aux);
+                else printf("Valor não existe!");
+            }else if(esc == 2){
+                inicio = enfileirar(raiz, inicio);
+                printf("Informe o valor (int): \t");
+                scanf("%d", &v);
+                aux = buscarLarg(inicio, v);
+                if(aux) printf("Valor %d encontrado no endereco %p", aux->valor, aux);
+                else printf("Valor não existe!");
+                inicio = desenfileirar(inicio);
+            }
+            else printf("Operacao invalida!");
+
+            break;
         case 0:
             printf("Saindo...");
             break;
@@ -243,6 +326,6 @@ int main(){
     }while (op);
 
     raiz = remover(raiz);
-    liberarPilha(pilha);
+    liberarPilha(&pilha);
 
 }
