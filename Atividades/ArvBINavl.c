@@ -144,7 +144,38 @@ Nodo* buscar(Nodo *raiz, int v){
 }
 
 Nodo* excluir(Nodo *raiz, int v){
-    // completar
+    if (!raiz) return NULL; 
+    if (v < raiz->valor) {
+        raiz->esq = excluirNodo(v, raiz->esq);
+    } 
+    else if (v > raiz->valor) {
+        raiz->dir = excluirNodo(v, raiz->dir);
+    } 
+    else {
+
+        if (!raiz->esq) {
+            Nodo *temp = raiz->dir; 
+            free(raiz);             
+            return temp;            
+        } 
+        else if (!raiz->dir) {
+            Nodo *temp = raiz->esq; 
+            free(raiz);             
+            return temp;           
+        }
+
+
+        Nodo *temp = raiz->esq;
+        while (temp->dir) {
+            temp = temp->dir;
+        }
+
+        raiz->valor = temp->valor;
+
+        raiz->esq = excluirNodo(temp->valor, raiz->esq);
+    }
+
+    return raiz;
 }
 
 
